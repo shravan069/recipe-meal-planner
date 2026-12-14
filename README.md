@@ -1,5 +1,12 @@
 # Skillet - recipe and meal planner
 
+**Live demo:** https://recipe-meal-planner-4b5g.onrender.com
+
+It runs on Render's free plan, so it sleeps after 15 minutes without visitors and
+the first visit after a quiet spell takes about a minute to wake. The free
+instance has no persistent disk, so the SQLite database is rebuilt from the seed
+data every time it restarts. Treat it as a demo, not as storage.
+
 A Django app for keeping a recipe library, planning a week of meals and turning
 that plan into one shopping list.
 
