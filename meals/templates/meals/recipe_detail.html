@@ -1,0 +1,68 @@
+{% extends "meals/base.html" %}
+{% load recipe_extras %}
+{% block title %}{{ recipe.title }} - Skillet{% endblock %}
+{% block content %}
+<nav class="crumbs"><a href="{% url 'recipe_list' %}">Recipes</a> / {{ recipe.title }}</nav>
+
+<header class="page-head">
+  <div>
+    <h1>{{ recipe.title }}</h1>
+    <p class="muted">{{ recipe.description }}</p>
+    <p class="meta">
+      <span class="pill">{{ recipe.cuisine }}</span>
+      <span class="pill diet-{{ recipe.diet }}">{{ recipe.get_diet_display }}</span>
+      {{ recipe.prep_minutes }} min prep + {{ recipe.cook_minutes }} min cook &middot; serves {{ recipe.servings }}
+    </p>
+  </div>
+  {% if user.is_authenticated %}
+  <div class="actions">
+    <a class="button ghost" href="{% url 'recipe_update' recipe.slug %}">Edit</a>
+    <a class="button ghost danger" href="{% url 'recipe_delete' recipe.slug %}">Delete</a>
+  </div>
+  {% endif %}
+</header>
+
+<div class="two-col">
+  <section class="card">
+    <h2>Ingredients <span class="muted small">for {{ recipe.servings }}</span></h2>
+    <ul class="ingredient-list">
+      {% for row in recipe.ingredients.all %}
+        <li>
+          <span class="amount">{{ row.quantity|qty }}{% if row.unit %} {{ row.unit }}{% endif %}</span>
+          <span class="name">{{ row.ingredient.name }}</span>
+          {% if row.note %}<span class="muted small">({{ row.note }})</span>{% endif %}
+        </li>
+      {% empty %}
+        <li class="muted">No ingredients recorded yet.</li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Method</h2>
+    <ol class="steps">
+      {% for step in recipe.step_list %}<li>{{ step }}</li>{% empty %}<li class="muted">No steps recorded yet.</li>{% endfor %}
+    </ol>
+  </section>
+</div>
+
+<section class="card">
+  <h2>Add to this week's plan</h2>
+  {% if user.is_authenticated %}
+  <form class="inline-form" method="post" action="{% url 'plan_add_entry' week_start|date:'Y-m-d' %}">
+    {% csrf_token %}
+    <input type="hidden" name="recipe" value="{{ recipe.pk }}">
+    <select name="date">
+      {% for day in week_days %}<option value="{{ day|date:'Y-m-d' }}">{{ day|date:"D d M" }}</option>{% endfor %}
+    </select>
+    <select name="slot">
+      {% for key, label in slots %}<option value="{{ key }}" {% if key == "dinner" %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <input type="number" name="servings" min="1" max="20" placeholder="Servings ({{ recipe.servings }})">
+    <button class="button" type="submit">Add to plan</button>
+  </form>
+  {% else %}
+    <p class="muted">Log in to add this recipe to your week.</p>
+  {% endif %}
+</section>
+{% endblock %}

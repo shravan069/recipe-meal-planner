@@ -1,0 +1,45 @@
+{% extends "meals/base.html" %}
+{% block title %}Recipes - Skillet{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Recipes</h1>
+    <p class="muted">{{ count }} recipe{{ count|pluralize }} found.</p>
+  </div>
+  {% if user.is_authenticated %}<a class="button" href="{% url 'recipe_create' %}">Add a recipe</a>{% endif %}
+</div>
+
+<form class="filters" method="get" action="{% url 'recipe_list' %}">
+  <input type="search" name="q" value="{{ query }}" placeholder="Search title or ingredient">
+  <select name="cuisine">
+    <option value="">All cuisines</option>
+    {% for cuisine in cuisines %}
+      <option value="{{ cuisine }}" {% if cuisine == selected_cuisine %}selected{% endif %}>{{ cuisine }}</option>
+    {% endfor %}
+  </select>
+  <select name="diet">
+    <option value="">Any diet</option>
+    {% for key, label in diets %}
+      <option value="{{ key }}" {% if key == selected_diet %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <button class="button" type="submit">Filter</button>
+  <a class="button ghost" href="{% url 'recipe_list' %}">Reset</a>
+</form>
+
+<div class="recipe-grid">
+  {% for recipe in recipes %}
+    <article class="recipe-card">
+      <div class="card-top">
+        <span class="pill">{{ recipe.cuisine }}</span>
+        <span class="pill diet-{{ recipe.diet }}">{{ recipe.get_diet_display }}</span>
+      </div>
+      <h2><a href="{{ recipe.get_absolute_url }}">{{ recipe.title }}</a></h2>
+      <p class="muted">{{ recipe.description|truncatewords:16 }}</p>
+      <p class="meta">{{ recipe.prep_minutes }} min prep + {{ recipe.cook_minutes }} min cook &middot; serves {{ recipe.servings }}</p>
+    </article>
+  {% empty %}
+    <p class="empty">No recipes match that. <a href="{% url 'recipe_list' %}">Clear the filters</a>.</p>
+  {% endfor %}
+</div>
+{% endblock %}

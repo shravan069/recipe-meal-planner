@@ -1,0 +1,66 @@
+{% extends "meals/base.html" %}
+{% block title %}Meal plan {{ week_start|date:"d M Y" }} - Skillet{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Meal plan</h1>
+    <p class="muted">Week of {{ week_start|date:"d M" }} - {{ week_end|date:"d M Y" }}{% if plan %} &middot; {{ plan.entries.count }} meal{{ plan.entries.count|pluralize }} planned{% endif %}</p>
+  </div>
+  <div class="actions">
+    <a class="button ghost small" href="{% url 'plan_week' prev_week|date:'Y-m-d' %}">&larr; Previous</a>
+    <a class="button ghost small" href="{% url 'plan_current' %}">This week</a>
+    <a class="button ghost small" href="{% url 'plan_week' next_week|date:'Y-m-d' %}">Next &rarr;</a>
+    <a class="button small" href="{% url 'shopping_list' week_start|date:'Y-m-d' %}">Shopping list</a>
+  </div>
+</div>
+
+{% if not user.is_authenticated %}
+  <div class="message info">You are browsing as a guest. <a href="{% url 'login' %}?next={{ request.path }}">Log in</a> to change the plan.</div>
+{% endif %}
+
+<div class="plan-grid">
+  <div class="plan-corner"></div>
+  {% for slot_key, slot_label in slots %}<div class="plan-slot-head">{{ slot_label }}</div>{% endfor %}
+  {% for day in days %}
+    <div class="plan-day {% if day.is_today %}is-today{% endif %}">
+      <strong>{{ day.date|date:"D" }}</strong>
+      <span>{{ day.date|date:"d M" }}</span>
+    </div>
+    {% for cell in day.cells %}
+      <div class="plan-cell">
+        {% for entry in cell.entries %}
+          <div class="plan-entry">
+            <a href="{{ entry.recipe.get_absolute_url }}">{{ entry.recipe.title }}</a>
+            <span class="muted small">serves {{ entry.effective_servings }}</span>
+            {% if user.is_authenticated %}
+            <form method="post" action="{% url 'plan_delete_entry' week_start|date:'Y-m-d' entry.pk %}">
+              {% csrf_token %}
+              <button class="icon-button" type="submit" title="Remove">&times;</button>
+            </form>
+            {% endif %}
+          </div>
+        {% endfor %}
+        {% if user.is_authenticated %}
+        <form class="cell-add" method="post" action="{% url 'plan_add_entry' week_start|date:'Y-m-d' %}">
+          {% csrf_token %}
+          <input type="hidden" name="date" value="{{ day.date|date:'Y-m-d' }}">
+          <input type="hidden" name="slot" value="{{ cell.key }}">
+          <select name="recipe">
+            <option value="">+ add</option>
+            {% for recipe in recipes %}<option value="{{ recipe.pk }}">{{ recipe.title }}</option>{% endfor %}
+          </select>
+          <button class="icon-button" type="submit" title="Add to plan">+</button>
+        </form>
+        {% endif %}
+      </div>
+    {% endfor %}
+  {% endfor %}
+</div>
+
+{% if user.is_authenticated and plan %}
+<form method="post" action="{% url 'plan_clear' week_start|date:'Y-m-d' %}" onsubmit="return confirm('Clear every meal from this week?');">
+  {% csrf_token %}
+  <button class="link-button danger" type="submit">Clear this week</button>
+</form>
+{% endif %}
+{% endblock %}

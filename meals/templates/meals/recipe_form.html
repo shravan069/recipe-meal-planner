@@ -1,0 +1,53 @@
+{% extends "meals/base.html" %}
+{% load recipe_extras %}
+{% block title %}{{ mode }} - Skillet{% endblock %}
+{% block content %}
+<nav class="crumbs"><a href="{% url 'recipe_list' %}">Recipes</a> / {{ mode }}</nav>
+<h1>{{ mode }}</h1>
+
+<form method="post" class="stack">
+  {% csrf_token %}
+  <section class="card">
+    <h2>The dish</h2>
+    {% if form.non_field_errors %}<div class="error">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="field-grid">
+      <label class="field wide">Title {{ form.title }}{{ form.title.errors }}</label>
+      <label class="field">Cuisine {{ form.cuisine }}{{ form.cuisine.errors }}</label>
+      <label class="field">Diet {{ form.diet }}{{ form.diet.errors }}</label>
+      <label class="field">Prep (min) {{ form.prep_minutes }}</label>
+      <label class="field">Cook (min) {{ form.cook_minutes }}</label>
+      <label class="field">Servings {{ form.servings }}</label>
+      <label class="field wide">Description {{ form.description }}</label>
+      <label class="field wide">Steps, one per line {{ form.steps }}{{ form.steps.errors }}</label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Ingredients</h2>
+    <p class="muted small">Type a new ingredient and it is added to the library with an aisle guess. Tick "drop" on a row to remove it.</p>
+    {{ formset.management_form }}
+    {% if formset.non_form_errors %}<div class="error">{{ formset.non_form_errors }}</div>{% endif %}
+    <div class="ingredient-rows">
+      {% for row in formset %}
+        <div class="ingredient-row">
+          {{ row.ingredient }}{{ row.quantity }}{{ row.unit }}{{ row.note }}
+          <label class="drop">{{ row.DELETE }} drop</label>
+          {{ row.ingredient.errors }}{{ row.quantity.errors }}
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <div class="form-actions">
+    <button class="button" type="submit">Save recipe</button>
+    <a class="button ghost" href="{% if recipe %}{{ recipe.get_absolute_url }}{% else %}{% url 'recipe_list' %}{% endif %}">Cancel</a>
+  </div>
+</form>
+
+<datalist id="ingredient-options">
+  {% for name in ingredient_names %}<option value="{{ name }}">{% endfor %}
+</datalist>
+<datalist id="cuisine-options">
+  {% for name in cuisine_names %}<option value="{{ name }}">{% endfor %}
+</datalist>
+{% endblock %}

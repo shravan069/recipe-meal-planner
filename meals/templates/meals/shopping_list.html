@@ -1,0 +1,56 @@
+{% extends "meals/base.html" %}
+{% block title %}Shopping list {{ week_start|date:"d M Y" }} - Skillet{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Shopping list</h1>
+    <p class="muted">Week of {{ week_start|date:"d M" }} - {{ week_end|date:"d M Y" }} &middot; {{ item_count }} item{{ item_count|pluralize }} from {{ entries|length }} planned meal{{ entries|length|pluralize }}</p>
+  </div>
+  <div class="actions">
+    <a class="button ghost small" href="{% url 'shopping_list' prev_week|date:'Y-m-d' %}">&larr; Previous</a>
+    <a class="button ghost small" href="{% url 'shopping_list_current' %}">This week</a>
+    <a class="button ghost small" href="{% url 'shopping_list' next_week|date:'Y-m-d' %}">Next &rarr;</a>
+    <a class="button ghost small" href="{% url 'plan_week' week_start|date:'Y-m-d' %}">Back to plan</a>
+  </div>
+</div>
+
+{% if groups %}
+  <div class="two-col">
+    <div>
+      {% for group in groups %}
+        <section class="card">
+          <h2>{{ group.label }} <span class="muted small">{{ group.rows|length }} item{{ group.rows|length|pluralize }}</span></h2>
+          <ul class="shopping-list">
+            {% for row in group.rows %}
+              <li>
+                <label>
+                  <input type="checkbox">
+                  <span class="amount">{{ row.quantity_display }}{% if row.unit %} {{ row.unit }}{% endif %}</span>
+                  <span class="name">{{ row.name }}</span>
+                </label>
+                <span class="muted small">{{ row.recipes|join:", " }}{% if row.notes %} - {{ row.notes }}{% endif %}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        </section>
+      {% endfor %}
+    </div>
+    <aside class="card sticky">
+      <h2>Meals behind this list</h2>
+      <ul class="entry-list">
+        {% for entry in entries %}
+          <li>
+            <span class="entry-when">{{ entry.date|date:"D d M" }} - {{ entry.get_slot_display }}</span>
+            <a href="{{ entry.recipe.get_absolute_url }}">{{ entry.recipe.title }}</a>
+            <span class="muted small">serves {{ entry.effective_servings }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+      <p class="muted small">Quantities are scaled to the servings you set on each meal and merged when the same ingredient appears in more than one recipe.</p>
+    </aside>
+  </div>
+{% else %}
+  <p class="empty">No meals planned for this week yet, so there is nothing to buy.</p>
+  <a class="button" href="{% url 'plan_week' week_start|date:'Y-m-d' %}">Plan this week</a>
+{% endif %}
+{% endblock %}

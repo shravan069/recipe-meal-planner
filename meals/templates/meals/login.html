@@ -1,0 +1,16 @@
+{% extends "meals/base.html" %}
+{% block title %}Log in - Skillet{% endblock %}
+{% block content %}
+<div class="narrow">
+  <h1>Log in</h1>
+  <p class="muted">Demo account: <code>demo</code> / <code>skillet-demo</code>. Browsing works without an account; adding recipes and planning meals needs one.</p>
+  <form method="post" class="card stack">
+    {% csrf_token %}
+    {% if form.errors %}<div class="error">That username and password did not match.</div>{% endif %}
+    <label class="field">Username {{ form.username }}</label>
+    <label class="field">Password {{ form.password }}</label>
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="button" type="submit">Log in</button>
+  </form>
+</div>
+{% endblock %}

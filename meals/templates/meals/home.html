@@ -1,0 +1,56 @@
+{% extends "meals/base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>Plan the week, cook once, shop smarter.</h1>
+  <p class="lede">{{ stats.recipes }} recipes across {{ stats.cuisines }} cuisines. Drop them into the week, then let the shopping list add the quantities up.</p>
+  <form class="search" action="{% url 'recipe_list' %}" method="get">
+    <input type="search" name="q" placeholder="Search recipes or an ingredient - try paneer, lemon, oats">
+    <button class="button" type="submit">Search</button>
+  </form>
+</section>
+
+<section class="stat-row">
+  <div class="stat"><strong>{{ stats.recipes }}</strong><span>recipes</span></div>
+  <div class="stat"><strong>{{ stats.cuisines }}</strong><span>cuisines</span></div>
+  <div class="stat"><strong>{{ stats.ingredients }}</strong><span>ingredients</span></div>
+  <div class="stat"><strong>{{ entries|length }}</strong><span>meals planned this week</span></div>
+</section>
+
+<div class="two-col">
+  <section class="card">
+    <div class="card-head">
+      <h2>This week</h2>
+      <a class="button ghost small" href="{% url 'plan_current' %}">Open planner</a>
+    </div>
+    <p class="muted">{{ week_start|date:"d M" }} - {{ week_end|date:"d M Y" }}</p>
+    {% if entries %}
+      <ul class="entry-list">
+        {% for entry in entries %}
+          <li>
+            <span class="entry-when">{{ entry.date|date:"D" }} {{ entry.date|date:"d M" }} - {{ entry.get_slot_display }}</span>
+            <a href="{{ entry.recipe.get_absolute_url }}">{{ entry.recipe.title }}</a>
+            <span class="muted small">serves {{ entry.effective_servings }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+      <a class="button small" href="{% url 'shopping_list_current' %}">Shopping list for this week</a>
+    {% else %}
+      <p class="empty">Nothing planned yet. Open the planner and pick a few recipes for the week.</p>
+      <a class="button" href="{% url 'plan_current' %}">Start planning</a>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Ideas for tonight</h2></div>
+    <ul class="quick-list">
+      {% for recipe in featured %}
+        <li>
+          <a href="{{ recipe.get_absolute_url }}">{{ recipe.title }}</a>
+          <span class="muted small">{{ recipe.cuisine }} - {{ recipe.total_minutes }} min - {{ recipe.get_diet_display }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+    <a class="button ghost small" href="{% url 'recipe_list' %}">Browse all recipes</a>
+  </section>
+</div>
+{% endblock %}
